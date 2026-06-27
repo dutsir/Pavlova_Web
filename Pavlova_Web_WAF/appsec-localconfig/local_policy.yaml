@@ -1,0 +1,36 @@
+apiVersion: v1beta2
+appsecClassName: ""
+
+policies:
+  default:
+    mode: prevent-learn
+    threatPreventionPractices:
+      - webapp-default-practice
+    accessControlPractices: []
+
+practices:
+  - name: webapp-default-practice
+    webAttacks:
+      override-mode: prevent
+      minimum-confidence: high
+    antiBot:
+      override-mode: inactive
+    snortSignatures:
+      override-mode: inactive
+    schemaValidation:
+      override-mode: inactive
+
+logTriggers:
+  - name: default-log-trigger
+    appsecClassName: ""
+    accessControlLogging:
+      allowEvents: false
+      dropEvents: true
+    additionalSuspiciousEventsLogging:
+      enabled: true
+      minimumSeverity: high
+      responseBody: false
+    appsecLogging:
+      detectEvents: true
+      preventEvents: true
+      allWebRequests: false

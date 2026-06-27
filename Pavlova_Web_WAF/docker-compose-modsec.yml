@@ -1,0 +1,46 @@
+version: "3.3"
+services:
+  web:
+    build: ./Pavlova_Web_app
+    environment:
+      DB_HOST: db
+      DB_USER: webuser
+      DB_PASS: webpass
+      DB_NAME: webapp
+    depends_on:
+      - db
+
+  web-direct:
+    build: ./Pavlova_Web_app
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_USER: webuser
+      DB_PASS: webpass
+      DB_NAME: webapp
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.6
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: webapp
+      MARIADB_USER: webuser
+      MARIADB_PASSWORD: webpass
+    volumes:
+      - ./Pavlova_Web_app/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    ports:
+      - "80:8080"
+    environment:
+      BACKEND: "http://web:80"
+      MODSEC_RULE_ENGINE: "On"
+      PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      ANOMALY_OUTBOUND: "4"
+    depends_on:
+      - web
